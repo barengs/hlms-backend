@@ -12,8 +12,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Modify enum to include 'classroom' - working around Doctrine limitation
-        DB::statement("ALTER TABLE courses MODIFY COLUMN type ENUM('self_paced', 'structured', 'classroom') DEFAULT 'self_paced'");
+        // Modify enum to include 'classroom' - working around Doctrine/SQLite limitation
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->string('type')->default('self_paced')->change();
+            });
+        } else {
+            DB::statement("ALTER TABLE courses MODIFY COLUMN type ENUM('self_paced', 'structured', 'classroom') DEFAULT 'self_paced'");
+        }
     }
 
     /**
@@ -22,6 +28,12 @@ return new class extends Migration
     public function down(): void
     {
         // Revert enum
-        DB::statement("ALTER TABLE courses MODIFY COLUMN type ENUM('self_paced', 'structured') DEFAULT 'self_paced'");
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->string('type')->default('self_paced')->change();
+            });
+        } else {
+            DB::statement("ALTER TABLE courses MODIFY COLUMN type ENUM('self_paced', 'structured') DEFAULT 'self_paced'");
+        }
     }
 };

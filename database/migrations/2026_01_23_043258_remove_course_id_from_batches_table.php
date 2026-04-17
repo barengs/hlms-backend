@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('batches', function (Blueprint $table) {
+            $table->dropIndex(['course_id', 'status']); // Fix for SQLite: drop index before column
             $table->dropForeign(['course_id']);
             $table->dropColumn('course_id');
         });
@@ -24,6 +25,7 @@ return new class extends Migration
     {
         Schema::table('batches', function (Blueprint $table) {
             $table->foreignId('course_id')->nullable()->after('id')->constrained()->cascadeOnDelete();
+            $table->index(['course_id', 'status']);
         });
     }
 };
